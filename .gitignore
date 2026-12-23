@@ -1,0 +1,27 @@
+
+# Secrets and credentials
+.streamlit/secrets.toml
+.env
+*.pem
+
+# Python
+__pycache__/
+*.py[cod]
+*.log
+
+# Virtual environment
+venv/
+.venv/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Dataset files
+data/raw/
+*.csv
+
+# Generated outputs
+outputs/
+
+# macOS
+.DS_Store
