@@ -1,0 +1,189 @@
+
+{
+    "project_name": "Dynamic Dashboard Generator",
+    "database": "dynamic_dashboard_db",
+    "available_tables": [
+        "customers",
+        "orders",
+        "products",
+        "order_items",
+        "payments"
+    ],
+    "metrics": {
+        "total_payment_value": {
+            "description": "Total value of recorded customer payments",
+            "source": "vw_order_overview",
+            "column": "total_payment",
+            "aggregation": "SUM",
+            "format": "currency"
+        },
+        "total_orders": {
+            "description": "Total number of unique orders",
+            "source": "vw_order_overview",
+            "column": "order_id",
+            "aggregation": "COUNT_DISTINCT",
+            "format": "integer"
+        },
+        "average_order_value": {
+            "description": "Average recorded payment value per order",
+            "source": "vw_monthly_sales",
+            "column": "average_order_value",
+            "aggregation": "NOT_REQUIRED",
+            "format": "currency"
+        },
+        "product_revenue": {
+            "description": "Total product item value excluding freight",
+            "source": "vw_order_overview",
+            "column": "product_revenue",
+            "aggregation": "SUM",
+            "format": "currency"
+        },
+        "freight_revenue": {
+            "description": "Total freight value",
+            "source": "vw_order_overview",
+            "column": "freight_revenue",
+            "aggregation": "SUM",
+            "format": "currency"
+        },
+        "late_deliveries": {
+            "description": "Number of delivered orders delivered after estimated date",
+            "source": "vw_delivery_performance",
+            "column": "order_id",
+            "aggregation": "COUNT",
+            "filter": "delivery_status = 'Late'",
+            "format": "integer"
+        },
+        "unique_customers": {
+            "description": "Distinct human customers",
+            "source": "vw_customer_performance",
+            "column": "customer_unique_id",
+            "aggregation": "COUNT_DISTINCT",
+            "format": "integer"
+        },
+        "total_payment_records": {
+            "description": "Total number of recorded payment transactions",
+            "source": "vw_payment_performance",
+            "column": "total_payment_records",
+            "aggregation": "SUM",
+            "format": "integer"
+        }
+    },
+    "dimensions": {
+        "time": {
+            "description": "Order purchase date and month",
+            "source": "vw_order_overview",
+            "columns": ["order_purchase_timestamp"]
+        },
+        "location": {
+            "description": "Customer geographic location",
+            "source": "vw_order_overview",
+            "columns": ["customer_city", "customer_state"]
+        },
+        "order_status": {
+            "description": "Current recorded order status",
+            "source": "vw_order_overview",
+            "columns": ["order_status"]
+        },
+        "product_category": {
+            "description": "Category of purchased products",
+            "source": "vw_category_performance",
+            "columns": ["product_category"]
+        },
+        "payment_method": {
+            "description": "Method used to make payment",
+            "source": "vw_payment_performance",
+            "columns": ["payment_type"]
+        },
+        "customer": {
+            "description": "Customer identity and purchasing behaviour",
+            "source": "vw_customer_performance",
+            "columns": ["customer_unique_id", "total_orders"]
+        },
+        "delivery": {
+            "description": "Delivery timing and performance",
+            "source": "vw_delivery_performance",
+            "columns": [
+                "delivery_status",
+                "delivery_delay_days",
+                "actual_delivery_days"
+            ]
+        }
+    },
+    "synonyms": {
+        "total_payment_value": [
+            "sales",
+            "revenue",
+            "total sales",
+            "total revenue",
+            "payment value",
+            "customer payments",
+            "total payments",
+            "payment amount",
+            "payment amounts",
+            "value of payments"
+        ],
+        "total_orders": [
+            "orders",
+            "order count",
+            "number of orders",
+            "total transactions"
+        ],
+        "average_order_value": [
+            "average order value",
+            "aov",
+            "average order amount",
+            "average spending per order"
+        ],
+        "product_revenue": [
+            "product sales",
+            "item revenue",
+            "product value",
+            "sales excluding freight"
+        ],
+        "freight_revenue": [
+            "shipping revenue",
+            "freight sales",
+            "shipping charges",
+            "delivery charges"
+        ],
+        "late_deliveries": [
+            "late orders",
+            "delayed deliveries",
+            "late shipments",
+            "orders delivered late"
+        ],
+        "unique_customers": [
+            "customers",
+            "distinct customers",
+            "number of customers",
+            "customer count"
+        ],
+        "total_payment_records": [
+            "payment records",
+            "payment usage",
+            "payment count",
+            "number of payments",
+            "most popular",
+            "most used",
+            "popular payment method",
+            "payment method usage",
+            "payment transactions",
+            "payment transaction count"
+        ]
+    },
+    "business_rules": [
+        "Use customer_unique_id for counting distinct human customers.",
+        "Do not use customer_id as a distinct human customer count.",
+        "Use total_payment_value for recorded customer payment analysis.",
+        "Do not treat total_payment_value and product_revenue as interchangeable.",
+        "Do not directly join order_items and payments at row level because both can contain multiple records per order.",
+        "Aggregate order_items and payments separately by order_id before joining them.",
+        "Analyse delivery performance only for delivered orders with valid actual and estimated delivery dates.",
+        "A positive delivery_delay_days means late delivery; zero or negative means on time or early.",
+        "Use product_category for category analysis; actual product names are not available.",
+        "Do not assume a customer registration date because the selected customers table does not contain one.",
+        "Do not assume discount or payment status fields because they are not available in the selected tables.",
+        "Exclude canceled and unavailable orders from successful sales analysis unless explicitly requested.",
+        "Use order_purchase_timestamp for order-based time analysis."
+    ]
+}
